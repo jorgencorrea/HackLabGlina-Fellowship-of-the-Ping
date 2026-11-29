@@ -1,0 +1,80 @@
+{% extends "cadastro/base.html" %}
+{% load cadastro_extras %}
+{% block titulo %}{{ cadastro.codigo }}{% endblock %}
+{% block conteudo %}
+  <p><a href="{% url 'analista_painel' %}">← Voltar ao painel</a></p>
+  <h1>{{ cadastro.codigo }} <span class="etiqueta etiqueta-{{ cadastro.estado }}">{{ cadastro.get_estado_display }}</span></h1>
+
+  <section class="caixa parecer">
+    <h2>Parecer sugerido</h2>
+    <p>{{ parecer }}</p>
+    <p class="dica">Gerado por regras fixas, sem IA. A decisão final é sua.</p>
+    {% if pode_decidir %}
+      <form method="post">{% csrf_token %}<button type="submit" name="acao" value="aprovar" class="primario">Aprovar cadastro</button></form>
+    {% endif %}
+  </section>
+
+  <section class="caixa">
+    <h2>Conferências</h2>
+    <div class="tabela-rolavel" tabindex="0" role="region" aria-label="Conferências">
+      <table>
+        <thead><tr><th>Item</th><th>Resultado</th><th>Quem resolve</th><th>Detalhe</th></tr></thead>
+        <tbody>{% for c in conferencias %}
+          <tr><th scope="row">{{ c.item }}</th>
+            <td>{% if c.resultado == "ok" %}✓ OK{% elif c.resultado == "pendencia" %}⚠ Pendência{% else %}⏳ Revisão{% endif %}</td>
+            <td>{% if c.resultado == "revisao" %}Pessoa da equipe{% elif c.resultado == "pendencia" %}Investidor{% else %}Sistema{% endif %}</td>
+            <td>{{ c.detalhe }}</td></tr>
+        {% endfor %}</tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="caixa">
+    <h2>Ficha</h2>
+    <dl class="campos">
+      <dt>Nome</dt><dd>{{ cadastro.nome }}</dd>
+      <dt>CPF</dt><dd>{{ cadastro.cpf }}</dd>
+      <dt>Nascimento</dt><dd>{{ cadastro.data_nascimento|date:"d/m/Y" }}</dd>
+      <dt>Endereço</dt><dd>{{ cadastro.logradouro }}, {{ cadastro.numero }} {{ cadastro.complemento }} — {{ cadastro.cidade }}/{{ cadastro.uf }}, CEP {{ cadastro.cep }}</dd>
+      <dt>Residência fiscal</dt><dd>{% if cadastro.residente_fiscal_brasil %}Brasil{% else %}{{ cadastro.pais_residencia_fiscal }}{% endif %}</dd>
+      <dt>Origem</dt><dd>{{ cadastro.get_origem_recursos_display }} · {{ cadastro.get_faixa_valor_display }}</dd>
+      <dt>Tempo até o envio</dt><dd>{{ cadastro.segundos_ate_envio|minutos_e_segundos }}</dd>
+    </dl>
+  </section>
+
+  <section class="caixa">
+    <h2>Cofre de documentos</h2>
+    <p>Checklist: {% for d in checklist %}{{ d.nome }}: <strong>{{ d.situacao }}</strong>{% if not forloop.last %} · {% endif %}{% endfor %}</p>
+    {% for documento in documentos %}
+      <article class="versao">
+        {% if documento.eh_pdf %}<a href="{% url 'imagem_documento' documento.id %}" target="_blank" rel="noopener">Abrir PDF enviado</a>
+        {% else %}<img src="{% url 'imagem_documento' documento.id %}" alt="Imagem do documento: {{ documento.get_status_display }}" width="200" height="125" loading="lazy">{% endif %}
+        <div>
+          <h3>{{ documento.tipo|nome_do_tipo }} · versão {{ documento.versao }}</h3>
+          <p>Origem: {% if documento.arquivo %}arquivo enviado{% else %}exemplo da galeria{% endif %} · Leitura: {% if documento.leitura_manual %}digitada pela pessoa (conferir com o arquivo){% else %}automática (simulada){% endif %}</p>
+          <p>Tipo identificado: {{ documento.tipo|nome_do_tipo }} · Status: <strong>{{ documento.get_status_display }}</strong>{% if documento.motivo %} · {{ documento.motivo }}{% endif %}</p>
+          {% if documento.campos %}<dl class="campos">{% for rotulo, valor in documento.campos|campos_legiveis %}<dt>{{ rotulo }}</dt><dd>{{ valor }}</dd>{% endfor %}</dl>{% endif %}
+        </div>
+      </article>
+    {% empty %}<p>Nenhum documento enviado.</p>{% endfor %}
+  </section>
+
+  {% if pode_recusar %}
+    <section class="caixa">
+      <h2>Pedir novo documento</h2>
+      <form method="post" novalidate>
+        {% csrf_token %}
+        {{ form_recusa.tipo.as_field_group }}
+        {{ form_recusa.motivo.as_field_group }}
+        <button type="submit" name="acao" value="recusar" class="secundario">Recusar e pedir reenvio</button>
+      </form>
+    </section>
+  {% endif %}
+
+  <section class="caixa">
+    <h2>Histórico (auditoria)</h2>
+    <ol class="historico">{% for e in eventos %}<li><time>{{ e.criado_em|date:"d/m H:i:s" }}</time> · {{ e.get_autor_display }} · {{ e.texto }}{% if e.estado_novo %} <small>({{ e.estado_anterior }} → {{ e.estado_novo }})</small>{% endif %}</li>{% endfor %}</ol>
+  </section>
+
+  <form method="post" action="{% url 'ver_como_investidor' cadastro.codigo %}">{% csrf_token %}<button type="submit" class="secundario">Ver como o investidor vê este cadastro</button></form>
+{% endblock %}

@@ -1,0 +1,10 @@
+{% extends "cadastro/_etapa.html" %}
+{% block pergunta %}De onde vem o dinheiro?{% endblock %}
+{% block corpo %}
+  <p>Esta tela é a sua declaração de origem dos recursos. Não precisa enviar arquivo.</p>
+  <form method="post" novalidate>
+    {% csrf_token %}
+    {% for campo in form %}{{ campo.as_field_group }}{% endfor %}
+    {% include "cadastro/_botoes.html" %}
+  </form>
+{% endblock %}

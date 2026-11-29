@@ -1,0 +1,17 @@
+{% extends "cadastro/_etapa.html" %}
+{% block pergunta %}O que você está aceitando{% endblock %}
+{% block corpo %}
+  <section class="caixa">
+    <h2>Resumo em 3 pontos</h2>
+    <ol class="resumo">{% for ponto in resumo %}<li>{{ ponto }}</li>{% endfor %}</ol>
+    <details>
+      <summary>Ler os termos completos (fictícios)</summary>
+      <p>Termos de uso FICTÍCIOS da Estrutura Horizonte, versão 1.0, criados apenas para esta demonstração. Não descrevem um produto real nem a Glina. Os pontos acima resumem tudo o que há de importante neles.</p>
+    </details>
+  </section>
+  <form method="post" novalidate>
+    {% csrf_token %}
+    {{ form.aceite.as_field_group }}
+    {% include "cadastro/_botoes.html" %}
+  </form>
+{% endblock %}

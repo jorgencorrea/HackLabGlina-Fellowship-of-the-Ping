@@ -1,0 +1,97 @@
+{% extends "cadastro/_etapa.html" %}
+{% load static cadastro_extras %}
+{% block pergunta %}Seus documentos{% endblock %}
+{% block corpo %}
+  {% if permitir_upload %}
+    <p>Envie uma foto ou PDF de cada documento. <strong>Use só os documentos fictícios</strong>: <a href="{% url 'documentos_de_teste' %}">baixe o kit de documentos de teste</a>. Nunca envie documentos reais.</p>
+  {% else %}
+    <p>Nesta demonstração você escolhe um <strong>arquivo de exemplo fictício</strong>, em vez de enviar um documento seu. A leitura automática é simulada.</p>
+  {% endif %}
+
+  {% for cartao in cartoes %}
+    <section class="caixa documento" id="doc-{{ cartao.tipo }}">
+      <h2>{{ cartao.nome }}</h2>
+      <p class="helptext">{{ cartao.por_que }}</p>
+      {% with atual=cartao.atual %}
+        {% if atual.status == "lido" and atual.leitura_manual %}
+          <p class="ok" role="status">✓ Dados digitados (versão {{ atual.versao }}). Uma pessoa da equipe vai conferir com o arquivo.</p>
+        {% elif atual.status == "lido" %}
+          <p class="ok" role="status">✓ Lido e confirmado (versão {{ atual.versao }}).</p>
+        {% elif atual.status == "aguardando" and cartao.digitacao %}
+          <div class="leitura" role="status">
+            <p><strong>Não conseguimos ler este arquivo automaticamente.</strong> Digite os dados como aparecem no documento. Uma pessoa da equipe vai conferir.</p>
+            <form method="post" novalidate>
+              {% csrf_token %}
+              <input type="hidden" name="tipo" value="{{ cartao.tipo }}">
+              {% for campo in cartao.digitacao %}{{ campo.as_field_group }}{% endfor %}
+              <button type="submit" name="acao" value="digitar" class="primario">Salvar os dados</button>
+            </form>
+          </div>
+        {% elif atual.status == "aguardando" %}
+          <div class="leitura" role="status">
+            <p><strong>Lemos o documento.</strong> Confira se os dados estão certos:</p>
+            <dl class="campos">{% for rotulo, valor in atual.campos|campos_legiveis %}<dt>{{ rotulo }}</dt><dd>{{ valor }}</dd>{% endfor %}</dl>
+            <form method="post">{% csrf_token %}<input type="hidden" name="tipo" value="{{ cartao.tipo }}">
+              <button type="submit" name="acao" value="confirmar" class="primario">Os dados estão corretos</button>
+            </form>
+          </div>
+        {% elif atual %}
+          <div class="erro" role="alert"><p><strong>{{ atual.get_status_display }} (versão {{ atual.versao }}).</strong> {{ atual.motivo }}</p></div>
+        {% endif %}
+
+        {% if cartao.erro %}<div class="erro" role="alert"><p>{{ cartao.erro }}</p></div>{% endif %}
+
+        {% if permitir_upload %}
+          <details {% if not atual or atual.status == "ilegivel" or atual.status == "recusado" or cartao.erro %}open{% endif %}>
+            <summary>{% if atual %}Enviar outro arquivo{% else %}Enviar arquivo{% endif %}</summary>
+            <form method="post" enctype="multipart/form-data" novalidate>
+              {% csrf_token %}
+              <input type="hidden" name="tipo" value="{{ cartao.tipo }}">
+              {{ form_arquivo.arquivo.as_field_group }}
+              <button type="submit" name="acao" value="enviar_arquivo" class="secundario">Enviar e ler o documento</button>
+            </form>
+          </details>
+        {% endif %}
+
+        <details {% if not permitir_upload %}{% if not atual or atual.status == "ilegivel" or atual.status == "recusado" %}open{% endif %}{% endif %}>
+          <summary>{% if permitir_upload %}Ou usar um arquivo de exemplo, sem baixar nada{% elif atual %}Escolher outro arquivo{% else %}Escolher arquivo{% endif %}</summary>
+          <form method="post">
+            {% csrf_token %}
+            <input type="hidden" name="tipo" value="{{ cartao.tipo }}">
+            <fieldset>
+              <legend>Arquivos de exemplo (fictícios)</legend>
+              <div class="galeria">
+                {% for chave, doc in cartao.opcoes %}
+                  <label class="opcao-doc">
+                    <input type="radio" name="modelo" value="{{ chave }}"{% if chave == cartao.inicial and not atual %} checked{% endif %}>
+                    <img src="{% url 'imagem_galeria' chave %}" alt="" width="160" height="100" loading="lazy">
+                    <span>{{ doc.titulo }}</span>
+                  </label>
+                {% endfor %}
+              </div>
+            </fieldset>
+            <button type="submit" name="acao" value="ler" class="secundario">Usar este exemplo</button>
+          </form>
+        </details>
+      {% endwith %}
+    </section>
+  {% endfor %}
+
+  <form method="post">
+    {% csrf_token %}
+    {% if cadastro.estado == "pendencia" %}
+      <div class="botoes"><button type="submit" name="acao" value="continuar" class="primario">Enviar o que faltava</button></div>
+    {% elif todos_lidos %}
+      <div class="botoes">
+        <button type="submit" name="acao" value="continuar" class="primario">{% if voltar_para_revisao %}Salvar e voltar para a revisão{% else %}Continuar{% endif %}</button>
+        <a class="secundario" href="{% url 'etapa' 4 %}">Voltar</a>
+      </div>
+    {% else %}
+      <p class="dica">Falta algum documento. Você pode continuar e enviar depois: o cadastro ficará com pendência.</p>
+      <div class="botoes">
+        <button type="submit" name="acao" value="continuar" class="secundario">Continuar e enviar depois</button>
+        <a class="secundario" href="{% url 'etapa' 4 %}">Voltar</a>
+      </div>
+    {% endif %}
+  </form>
+{% endblock %}

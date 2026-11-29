@@ -1,0 +1,6 @@
+# Fins de linha consistentes entre Windows, macOS e Linux.
+* text=auto
+*.png binary
+*.jpg binary
+*.pdf binary
+*.zip binary

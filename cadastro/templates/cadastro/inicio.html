@@ -1,0 +1,60 @@
+{% extends "cadastro/base.html" %}
+{% block titulo %}Início{% endblock %}
+{% block conteudo %}
+  {% include "cadastro/_progresso.html" %}
+  <h1>Abra seu cadastro em cerca de {{ minutos_total }} minutos</h1>
+  <p>Para investir na Estrutura Horizonte (fictícia), precisamos de alguns dados e de dois documentos. Em cada passo explicamos por que pedimos.</p>
+
+  <section class="caixa">
+    <h2>O que vamos pedir</h2>
+    <ol class="lista-passos">
+      <li>Nome, CPF e data de nascimento</li>
+      <li>Endereço e país onde você declara imposto</li>
+      <li>De onde vem o dinheiro que você vai investir</li>
+      <li>Documento de identidade e comprovante de endereço</li>
+      <li>Aceite de um resumo dos termos, em linguagem simples</li>
+    </ol>
+    <h2>O que acontece depois</h2>
+    <p>O sistema confere na hora o que dá para conferir automaticamente. O que precisa de olhar humano vai para uma pessoa da equipe, e você vê qual é qual.</p>
+  </section>
+
+  {% if cadastro and not cadastro.foi_enviado %}
+    <section class="caixa destaque">
+      <h2>Você já começou um cadastro</h2>
+      <p>Código {{ cadastro.codigo }}. O que você preencheu está salvo.</p>
+      <div class="botoes">
+        <a class="primario" href="{% url 'etapa' cadastro.etapa_para_retomar %}">Continuar de onde parei</a>
+        <form method="post" action="{% url 'recomecar' %}">{% csrf_token %}<button type="submit" class="secundario">Começar outro</button></form>
+      </div>
+    </section>
+  {% elif cadastro %}
+    <p><a href="{% url 'situacao' %}">Ver a situação do cadastro {{ cadastro.codigo }}</a></p>
+  {% endif %}
+
+  <section>
+    <h2>Teste com um perfil fictício</h2>
+    <p>Os perfis já vêm preenchidos. É só clicar em Continuar em cada passo.</p>
+    <div class="perfis">
+      {% for codigo, perfil in perfis.items %}
+        <form method="post" action="{% url 'comecar' %}" class="perfil">
+          {% csrf_token %}
+          <input type="hidden" name="perfil" value="{{ codigo }}">
+          <h3>{{ codigo }}</h3>
+          <p>{{ perfil.descricao }}</p>
+          <button type="submit" class="primario">Entrar com o perfil {{ codigo }}</button>
+        </form>
+      {% endfor %}
+    </div>
+    <p>Quer testar enviando arquivos? <a href="{% url 'documentos_de_teste' %}">Baixe os documentos fictícios de teste</a>.</p>
+    <form method="post" action="{% url 'comecar' %}" class="em-branco">
+      {% csrf_token %}
+      <button type="submit" class="secundario">Começar em branco (com dados inventados por você)</button>
+    </form>
+  </section>
+
+  <section class="caixa">
+    <h2>Sou da equipe</h2>
+    <p>Veja o outro lado: a fila de cadastros, o cofre de documentos e o que precisa de decisão humana.</p>
+    <form method="post" action="{% url 'analista_entrar' %}">{% csrf_token %}<button type="submit" class="secundario">Entrar no painel do analista (demonstração)</button></form>
+  </section>
+{% endblock %}

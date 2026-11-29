@@ -1,0 +1,22 @@
+{% load static %}<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block titulo %}Cadastro{% endblock %} · Onboarding em 5 minutos</title>
+  <link rel="stylesheet" href="{% static 'cadastro/app.css' %}">
+</head>
+<body>
+  <div class="faixa-ficticio" role="note">Demonstração <strong>FICTÍCIA</strong> do Hacklab Glina. Não digite dados reais.</div>
+  <header class="topo">
+    <a href="{% url 'inicio' %}" class="marca">Estrutura Horizonte <small>(fictícia)</small></a>
+    <a href="{% url 'por_que' %}">Por que pedimos cada dado</a>
+  </header>
+  <main class="conteudo" id="conteudo">
+    {% for mensagem in messages %}<p class="aviso aviso-{{ mensagem.tags }}" role="status">{{ mensagem }}</p>{% endfor %}
+    {% block conteudo %}{% endblock %}
+  </main>
+  <footer class="rodape">Protótipo para o Hacklab Glina 2026 · desafio D-4 · todos os dados e documentos são fictícios.</footer>
+  <script src="{% static 'cadastro/app.js' %}" defer></script>
+</body>
+</html>

@@ -1,0 +1,111 @@
+{
+  "TESTE-001_identidade_Ana.png": {
+    "chave_galeria": "identidade_ana",
+    "tipo": "identidade",
+    "legivel": true,
+    "campos": {
+      "nome": "Ana Exemplo Souza",
+      "cpf": "123.456.789-00",
+      "data_nascimento": "1990-03-15"
+    },
+    "problema": ""
+  },
+  "TESTE-001_comprovante_Ana.png": {
+    "chave_galeria": "comprovante_ana",
+    "tipo": "comprovante_endereco",
+    "legivel": true,
+    "campos": {
+      "nome": "Ana Exemplo Souza",
+      "cep": "99001-000",
+      "logradouro": "Rua das Cotas",
+      "numero": "120",
+      "cidade": "Vila Exemplo",
+      "uf": "SP",
+      "data_emissao": "2026-11-16"
+    },
+    "problema": ""
+  },
+  "TESTE-002_identidade_Bruno.png": {
+    "chave_galeria": "identidade_bruno",
+    "tipo": "identidade",
+    "legivel": true,
+    "campos": {
+      "nome": "Bruno Teste Lima",
+      "cpf": "234.567.890-00",
+      "data_nascimento": "1985-07-02"
+    },
+    "problema": ""
+  },
+  "TESTE-002_comprovante_Bruno_cortado.png": {
+    "chave_galeria": "comprovante_bruno_cortado",
+    "tipo": "comprovante_endereco",
+    "legivel": false,
+    "campos": {
+      "nome": "Bruno Teste Lima"
+    },
+    "problema": "Não conseguimos ler o endereço. Envie novamente o comprovante completo."
+  },
+  "TESTE-002_comprovante_Bruno_legivel.png": {
+    "chave_galeria": "comprovante_bruno",
+    "tipo": "comprovante_endereco",
+    "legivel": true,
+    "campos": {
+      "nome": "Bruno Teste Lima",
+      "cep": "99002-000",
+      "logradouro": "Avenida do Câmbio",
+      "numero": "45",
+      "cidade": "Vila Exemplo",
+      "uf": "SP",
+      "data_emissao": "2026-11-08"
+    },
+    "problema": ""
+  },
+  "TESTE-003_identidade_Carla.png": {
+    "chave_galeria": "identidade_carla",
+    "tipo": "identidade",
+    "legivel": true,
+    "campos": {
+      "nome": "Carla Modelo Reis",
+      "cpf": "345.678.901-00",
+      "data_nascimento": "1972-11-20"
+    },
+    "problema": ""
+  },
+  "TESTE-003_comprovante_Carla_outro_endereco.png": {
+    "chave_galeria": "comprovante_carla_outro_endereco",
+    "tipo": "comprovante_endereco",
+    "legivel": true,
+    "campos": {
+      "nome": "Carla Modelo Reis",
+      "cep": "99004-000",
+      "logradouro": "Rua do Extrato",
+      "numero": "9",
+      "cidade": "Serra Teste",
+      "uf": "MG",
+      "data_emissao": "2026-10-29"
+    },
+    "problema": ""
+  },
+  "EXTRA_identidade_borrada.png": {
+    "chave_galeria": "identidade_borrada",
+    "tipo": "identidade",
+    "legivel": false,
+    "campos": {},
+    "problema": "Não conseguimos ler o documento. Envie uma foto nítida do documento inteiro."
+  },
+  "EXTRA_comprovante_Ana_vencido.png": {
+    "chave_galeria": "comprovante_ana_antigo",
+    "tipo": "comprovante_endereco",
+    "legivel": true,
+    "campos": {
+      "nome": "Ana Exemplo Souza",
+      "cep": "99001-000",
+      "logradouro": "Rua das Cotas",
+      "numero": "120",
+      "cidade": "Vila Exemplo",
+      "uf": "SP",
+      "data_emissao": "2026-05-02"
+    },
+    "problema": ""
+  }
+}

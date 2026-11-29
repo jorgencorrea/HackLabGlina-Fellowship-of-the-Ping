@@ -1,0 +1,17 @@
+{% extends "cadastro/base.html" %}
+{% block titulo %}Por que pedimos cada dado{% endblock %}
+{% block conteudo %}
+  <h1>Por que pedimos cada dado</h1>
+  <p>Matriz de dados e documentos do cenário <strong>fictício</strong>: para que serve cada item, como é validado, quem confere e o que fazer se for recusado.</p>
+  <div class="tabela-rolavel" tabindex="0" role="region" aria-label="Matriz de dados e documentos">
+    <table>
+      <thead><tr><th>Item</th><th>Tela</th><th>Por que pedimos</th><th>Validação</th><th>Quem confere</th><th>Se for recusado</th></tr></thead>
+      <tbody>
+        {% for linha in matriz %}
+          <tr><th scope="row">{{ linha.item }}</th><td>{{ linha.tela }}</td><td>{{ linha.por_que }}</td><td>{{ linha.validacao }}</td><td>{{ linha.quem_confere }}</td><td>{{ linha.motivo_recusa }} {{ linha.mensagem_reenvio }}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <p><a href="{% url 'inicio' %}">Voltar ao início</a></p>
+{% endblock %}

@@ -1,0 +1,10 @@
+{% extends "cadastro/_etapa.html" %}
+{% block pergunta %}Quem é você?{% endblock %}
+{% block corpo %}
+  <form method="post" novalidate>
+    {% csrf_token %}
+    {% for campo in form %}{{ campo.as_field_group }}{% endfor %}
+    <p class="dica">Nos perfis de teste, o CPF é fictício e de propósito inválido, para não coincidir com o de uma pessoa real.</p>
+    {% include "cadastro/_botoes.html" %}
+  </form>
+{% endblock %}

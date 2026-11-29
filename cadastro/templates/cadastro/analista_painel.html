@@ -1,0 +1,36 @@
+{% extends "cadastro/base.html" %}
+{% block titulo %}Painel do analista{% endblock %}
+{% block conteudo %}
+  <h1>Painel do analista <small>(demonstração)</small></h1>
+  <p class="dica">Nesta demonstração, o painel mostra só os cadastros criados neste navegador, mais três exemplos. O servidor bloqueia o acesso aos cadastros de outros visitantes.</p>
+
+  <section class="caixa">
+    <form method="get" class="busca">
+      {{ form.q.as_field_group }}
+      <button type="submit" class="secundario">Perguntar</button>
+    </form>
+    <p class="dica">Busca por palavras-chave, sem IA. Exemplos: {% for e in exemplos %}<q>{{ e }}</q>{% if not forloop.last %}, {% endif %}{% endfor %}.</p>
+    {% if resposta %}
+      <div class="resposta" role="status"><p>{{ resposta.resposta }}</p><p class="dica">Fonte: {{ resposta.fonte }}</p></div>
+    {% endif %}
+  </section>
+
+  <div class="tabela-rolavel" tabindex="0" role="region" aria-label="Fila de cadastros">
+    <table>
+      <thead><tr><th>Cadastro</th><th>Nome</th><th>Situação</th><th>Documentos</th></tr></thead>
+      <tbody>
+        {% for linha in linhas %}
+          <tr>
+            <th scope="row"><a href="{% url 'analista_detalhe' linha.cadastro.codigo %}">{{ linha.cadastro.codigo }}</a></th>
+            <td>{{ linha.cadastro.nome }}</td>
+            <td><span class="etiqueta etiqueta-{{ linha.cadastro.estado }}">{{ linha.cadastro.get_estado_display }}</span></td>
+            <td>{% for d in linha.checklist %}{{ d.nome }}: {{ d.situacao }}{% if not forloop.last %}<br>{% endif %}{% endfor %}</td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="4">Nenhum cadastro enviado.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <form method="post" action="{% url 'analista_sair' %}">{% csrf_token %}<button type="submit" class="secundario">Sair do painel</button></form>
+{% endblock %}

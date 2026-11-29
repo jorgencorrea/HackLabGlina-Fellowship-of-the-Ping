@@ -1,0 +1,16 @@
+{% extends "cadastro/base.html" %}
+{% load cadastro_extras %}
+{% block titulo %}Resultados dos testes{% endblock %}
+{% block conteudo %}
+  <h1>Resultados dos testes</h1>
+  <p>Números agregados dos cadastros feitos nesta demonstração, sem nenhum dado pessoal. Os exemplos automáticos do painel do analista ficam de fora.</p>
+  <dl class="campos">
+    <dt>Cadastros enviados</dt><dd>{{ total }}</dd>
+    <dt>Tempo mediano até o envio</dt><dd>{% if mediana is not None %}{{ mediana|minutos_e_segundos }}{% else %}—{% endif %}</dd>
+    <dt>Enviados em até 5 minutos</dt><dd>{{ ate_5_min }} de {{ total }}</dd>
+    <dt>Responderam o teste de compreensão</dt><dd>{{ respondidos }} de {{ total }}</dd>
+    <dt>Acertaram todas as perguntas</dt><dd>{{ todas_certas }} de {{ respondidos }}</dd>
+    <dt>Respostas certas</dt><dd>{{ acertos }} de {{ perguntas_total }}</dd>
+  </dl>
+  <p class="dica">Os cadastros são apagados 24 horas depois de criados; anote os números ao fim de cada rodada de testes.</p>
+{% endblock %}

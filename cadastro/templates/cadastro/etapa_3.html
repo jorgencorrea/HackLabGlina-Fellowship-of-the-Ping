@@ -1,0 +1,23 @@
+{% extends "cadastro/_etapa.html" %}
+{% block pergunta %}Onde você mora?{% endblock %}
+{% block corpo %}
+  <form method="post" novalidate>
+    {% csrf_token %}
+    {% with campo=form.cep %}
+      <div class="campo-cep">
+        {{ campo.as_field_group }}
+        {% if erro_cep %}<ul class="errorlist" role="alert"><li>{{ erro_cep }}</li></ul>{% endif %}
+        <button type="submit" name="acao" value="buscar_cep" class="secundario">Buscar endereço</button>
+      </div>
+    {% endwith %}
+    {% if endereco %}
+      <p class="endereco-encontrado" role="status">{{ endereco.logradouro }} — {{ endereco.bairro }}, {{ endereco.cidade }}/{{ endereco.uf }}</p>
+    {% endif %}
+    <p class="dica">CEPs de exemplo (fictícios): 99001-000, 99002-000, 99003-000, 99004-000, 99005-000.</p>
+    {{ form.numero.as_field_group }}
+    {{ form.complemento.as_field_group }}
+    {{ form.residente_fiscal_brasil.as_field_group }}
+    <div data-pais-fiscal>{{ form.pais_residencia_fiscal.as_field_group }}</div>
+    {% include "cadastro/_botoes.html" %}
+  </form>
+{% endblock %}

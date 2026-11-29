@@ -1,0 +1,77 @@
+{% extends "cadastro/base.html" %}
+{% load cadastro_extras %}
+{% block titulo %}Situação do cadastro{% endblock %}
+{% block conteudo %}
+  {% include "cadastro/_progresso.html" %}
+  {% if cadastro.estado == "concluido" %}
+    <div class="concluido" role="status"><h1>✓ Cadastro aprovado</h1><p>Uma pessoa da equipe aprovou o seu cadastro {{ cadastro.codigo }}. Está tudo pronto.</p></div>
+  {% elif cadastro.estado == "pendencia" %}
+    <h1>Falta uma coisa para concluir</h1>
+    <p>Seu cadastro {{ cadastro.codigo }} está salvo. Resolva o item abaixo e envie novamente.</p>
+  {% else %}
+    <div class="concluido" role="status">
+      <h1>✓ Pronto! Seu cadastro foi enviado</h1>
+      <p>Você não precisa fazer mais nada. Seu cadastro {{ cadastro.codigo }} está em análise, e uma pessoa da equipe dá a palavra final em até 1 dia útil (prazo fictício).</p>
+    </div>
+  {% endif %}
+  {% if cadastro.segundos_ate_envio is not None %}<p class="dica">Você levou {{ cadastro.segundos_ate_envio|minutos_e_segundos }} do início ao envio.</p>{% endif %}
+
+  {% if pendencias %}
+    <section class="caixa erro" aria-labelledby="t-pend">
+      <h2 id="t-pend">⚠ Você precisa agir</h2>
+      <ul class="conferencias">{% for c in pendencias %}<li><strong>{{ c.item }}:</strong> {{ c.detalhe }}</li>{% endfor %}</ul>
+      <div class="botoes"><a class="primario" href="{% url 'etapa' 5 %}">Resolver agora</a></div>
+    </section>
+  {% elif cadastro.estado == "pendencia" %}
+    <section class="caixa" aria-labelledby="t-pronto">
+      <h2 id="t-pronto">Tudo resolvido?</h2>
+      <p>Não encontramos mais nada pendente. Envie o cadastro para a análise.</p>
+      <form method="post">{% csrf_token %}<button type="submit" name="acao" value="reenviar" class="primario">Enviar para análise</button></form>
+    </section>
+  {% endif %}
+  {% if revisoes %}
+    <section class="caixa" aria-labelledby="t-rev">
+      <h2 id="t-rev">⏳ Com uma pessoa da equipe</h2>
+      <p>Você não precisa fazer nada. Estes itens precisam de olhar humano:</p>
+      <ul class="conferencias">{% for c in revisoes %}<li><strong>{{ c.item }}:</strong> {{ c.detalhe }}</li>{% endfor %}</ul>
+    </section>
+  {% endif %}
+  <section class="caixa" aria-labelledby="t-auto">
+    <h2 id="t-auto">✓ Conferido automaticamente</h2>
+    <ul class="conferencias">{% for c in automaticas %}<li><strong>{{ c.item }}:</strong> {{ c.detalhe }}</li>{% empty %}<li>Nenhum item ainda.</li>{% endfor %}</ul>
+  </section>
+
+  <section class="caixa">
+    <h2>O que você aceitou</h2>
+    <ol class="resumo">{% for ponto in resumo %}<li>{{ ponto }}</li>{% endfor %}</ol>
+  </section>
+
+  {% if cadastro.estado != "pendencia" %}
+  <details class="caixa" id="compreensao"{% if cadastro.compreensao_acertos is not None %} open{% endif %}>
+    <summary>Opcional: ajude a melhorar este cadastro (2 perguntas, 30 segundos)</summary>
+    {% if cadastro.compreensao_acertos is None %}
+      <p class="dica">Seu cadastro já foi enviado: as respostas não mudam nada nele. Elas só mostram se as nossas explicações ficaram claras.</p>
+      <form method="post">
+        {% csrf_token %}
+        {% for p in perguntas %}
+          <fieldset>
+            <legend>{{ forloop.counter }}. {{ p.texto }}</legend>
+            {% for valor, rotulo in p.opcoes %}<label><input type="radio" name="{{ p.chave }}" value="{{ valor }}" required> {{ rotulo }}</label>{% endfor %}
+          </fieldset>
+        {% endfor %}
+        <button type="submit" name="acao" value="compreensao" class="secundario">Ver as respostas</button>
+      </form>
+    {% else %}
+      <p>Obrigado! Você acertou {{ cadastro.compreensao_acertos }} de {{ perguntas|length }}.</p>
+      <ol>{% for p in perguntas %}<li><strong>{{ p.texto }}</strong> {{ p.explicacao }}</li>{% endfor %}</ol>
+    {% endif %}
+  </details>
+  {% endif %}
+
+  <details class="caixa">
+    <summary>Histórico do cadastro</summary>
+    <ol class="historico">{% for e in cadastro.eventos.all %}<li><time>{{ e.criado_em|date:"d/m H:i:s" }}</time> · {{ e.get_autor_display }} · {{ e.texto }}</li>{% endfor %}</ol>
+  </details>
+
+  <form method="post" action="{% url 'recomecar' %}">{% csrf_token %}<button type="submit" class="secundario">Fazer outro cadastro de teste</button></form>
+{% endblock %}

@@ -1,0 +1,25 @@
+{% extends "cadastro/base.html" %}
+{% load static %}
+{% block titulo %}Documentos de teste{% endblock %}
+{% block conteudo %}
+  <h1>Documentos de teste para baixar</h1>
+  <p>Documentos <strong>fictícios</strong>, que não pertencem a ninguém. Baixe e envie na tela de documentos do cadastro. O nome de cada arquivo diz com qual perfil ele combina.</p>
+  {% if not permitir_upload %}<p class="aviso">Nesta publicação o envio de arquivos está desligado; use os exemplos da própria tela de documentos.</p>{% endif %}
+  <p><a class="primario" href="{% static 'cadastro/documentos_ficticios/documentos_ficticios.zip' %}" download>Baixar todos (ZIP)</a></p>
+  <div class="galeria kit">
+    {% for nome, dados in arquivos %}
+      <figure class="opcao-doc">
+        <img src="{% static 'cadastro/documentos_ficticios/'|add:nome %}" alt="Documento fictício {{ nome }}" width="320" height="200" loading="lazy">
+        <figcaption><a href="{% static 'cadastro/documentos_ficticios/'|add:nome %}" download>{{ nome }}</a>{% if not dados.legivel %} <small>(ilegível de propósito)</small>{% endif %}</figcaption>
+      </figure>
+    {% endfor %}
+  </div>
+  <h2>O que esperar de cada um</h2>
+  <ul>
+    <li><strong>TESTE-001:</strong> os dois documentos conferem com o perfil.</li>
+    <li><strong>TESTE-002:</strong> o comprovante cortado é recusado; envie depois o comprovante legível.</li>
+    <li><strong>TESTE-003:</strong> o comprovante tem outro endereço e vai para revisão humana.</li>
+    <li><strong>EXTRA:</strong> identidade borrada (ilegível) e comprovante vencido (mais de 90 dias).</li>
+    <li><strong>Qualquer outro arquivo</strong> PNG, JPG ou PDF: o sistema não reconhece, pede que você digite os dados e manda para revisão humana. Não envie documentos reais.</li>
+  </ul>
+{% endblock %}

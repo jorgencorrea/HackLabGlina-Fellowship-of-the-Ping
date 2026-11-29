@@ -1,0 +1,7 @@
+{% extends "cadastro/base.html" %}
+{% block titulo %}{{ progresso.nome }}{% endblock %}
+{% block conteudo %}
+  {% include "cadastro/_progresso.html" %}
+  <h1>{% block pergunta %}{% endblock %}</h1>
+  {% block corpo %}{% endblock %}
+{% endblock %}

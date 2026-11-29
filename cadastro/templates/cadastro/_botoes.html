@@ -1,0 +1,8 @@
+<div class="botoes">
+  {% if voltar_para_revisao %}
+    <button type="submit" class="primario">Salvar e voltar para a revisão</button>
+  {% else %}
+    <button type="submit" class="primario">Continuar</button>
+    {% if progresso.etapa > 2 %}<a class="secundario" href="{% url 'etapa' progresso.etapa|add:'-1' %}">Voltar</a>{% else %}<a class="secundario" href="{% url 'inicio' %}">Voltar</a>{% endif %}
+  {% endif %}
+</div>

@@ -1,0 +1,5 @@
+<div class="progresso">
+  <p class="progresso-texto">Etapa {{ progresso.etapa }} de {{ progresso.total }} · <strong>{{ progresso.nome }}</strong>{% if progresso.minutos_restantes %} · cerca de {{ progresso.minutos_restantes }} min para terminar{% endif %}</p>
+  <div class="barra" role="progressbar" aria-label="Progresso do cadastro" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ progresso.percentual }}"><span style="width: {{ progresso.percentual }}%"></span></div>
+  {% if cadastro and not cadastro.foi_enviado %}<p class="cronometro">Tempo até aqui: <span data-cronometro="{{ progresso.decorrido }}">{{ progresso.decorrido }} s</span></p>{% endif %}
+</div>

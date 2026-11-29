@@ -1,0 +1,23 @@
+{% extends "cadastro/_etapa.html" %}
+{% block pergunta %}Confira antes de enviar{% endblock %}
+{% block corpo %}
+  <dl class="revisao">
+    <div><dt>Nome</dt><dd>{{ cadastro.nome }}</dd><dd><a href="{% url 'etapa' 2 %}?voltar=revisao">Alterar<span class="so-leitor"> nome</span></a></dd></div>
+    <div><dt>CPF</dt><dd>{{ cadastro.cpf }}</dd><dd><a href="{% url 'etapa' 2 %}?voltar=revisao">Alterar<span class="so-leitor"> CPF</span></a></dd></div>
+    <div><dt>Nascimento</dt><dd>{{ cadastro.data_nascimento|date:"d/m/Y" }}</dd><dd><a href="{% url 'etapa' 2 %}?voltar=revisao">Alterar<span class="so-leitor"> nascimento</span></a></dd></div>
+    <div><dt>Endereço</dt><dd>{{ cadastro.logradouro }}, {{ cadastro.numero }} {{ cadastro.complemento }} — {{ cadastro.cidade }}/{{ cadastro.uf }}, CEP {{ cadastro.cep }}</dd><dd><a href="{% url 'etapa' 3 %}?voltar=revisao">Alterar<span class="so-leitor"> endereço</span></a></dd></div>
+    <div><dt>Residência fiscal</dt><dd>{% if cadastro.residente_fiscal_brasil %}Brasil{% else %}{{ cadastro.pais_residencia_fiscal }}{% endif %}</dd><dd><a href="{% url 'etapa' 3 %}?voltar=revisao">Alterar<span class="so-leitor"> residência fiscal</span></a></dd></div>
+    <div><dt>Origem do dinheiro</dt><dd>{{ cadastro.get_origem_recursos_display }} · {{ cadastro.get_faixa_valor_display }}</dd><dd><a href="{% url 'etapa' 4 %}?voltar=revisao">Alterar<span class="so-leitor"> origem do dinheiro</span></a></dd></div>
+    {% for nome, documento in documentos %}
+      <div><dt>{{ nome }}</dt><dd>{% if documento %}Versão {{ documento.versao }} · {{ documento.get_status_display }}{% else %}Não enviado{% endif %}</dd><dd><a href="{% url 'etapa' 5 %}?voltar=revisao">Alterar<span class="so-leitor"> {{ nome|lower }}</span></a></dd></div>
+    {% endfor %}
+    <div><dt>Termos</dt><dd>{% if cadastro.aceite_termos %}Aceitos{% else %}Não aceitos{% endif %}</dd><dd><a href="{% url 'etapa' 6 %}?voltar=revisao">Alterar<span class="so-leitor"> termos</span></a></dd></div>
+  </dl>
+  <form method="post">
+    {% csrf_token %}
+    <div class="botoes">
+      <button type="submit" class="primario">Enviar cadastro</button>
+      <a class="secundario" href="{% url 'etapa' 6 %}">Voltar</a>
+    </div>
+  </form>
+{% endblock %}
